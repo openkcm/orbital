@@ -963,15 +963,7 @@ func (m *Manager) handleTask(ctx context.Context, wg *sync.WaitGroup, repo Repos
 
 	slogctx.Debug(ctx, "sending task request", slog.Any("request", req))
 
-	// Always propagate the job's originating trace context via MetaData so the
-	// operator can create a linked span on the processing side.
-	if tp := job.Labels[LabelTraceparent]; tp != "" {
-		meta := map[string]string{LabelTraceparent: tp}
-		if ts := job.Labels[LabelTracestate]; ts != "" {
-			meta[LabelTracestate] = ts
-		}
-		req.addMeta(meta)
-	}
+	injectTraceIntoRequest(&req, job.Labels)
 
 	start := time.Now()
 	err = mgrTarget.Client.SendTaskRequest(ctx, req)
