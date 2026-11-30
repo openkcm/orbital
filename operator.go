@@ -7,7 +7,6 @@ import (
 	"sync"
 	"time"
 
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 
 	slogctx "github.com/veqryn/slog-context"
@@ -151,9 +150,10 @@ func (o *Operator) process(ctx context.Context, req TaskRequest) (TaskResponse, 
 }
 
 func (o *Operator) doProcess(ctx context.Context, req TaskRequest) (TaskResponse, error) {
-	if o.metricsCollector != nil {
-		ctx = otel.GetTextMapPropagator().Extract(ctx, metadataCarrier(req.MetaData))
-	}
+	// Start a linked span for task processing, linking back to the job's originating
+	// trace context that was propagated via req.MetaData by the manager.
+	ctx, span := startLinkedSpan(ctx, req.Type, req.MetaData[LabelTraceparent], req.MetaData[LabelTracestate])
+	defer span.End()
 
 	logCtx := slogctx.With(ctx,
 		"externalId", req.ExternalID,

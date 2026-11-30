@@ -78,25 +78,42 @@ func (m metadataCarrier) Keys() []string {
 	return keys
 }
 
-// ExtractTraceContext extracts the active span's W3C traceparent and tracestate from ctx.
-// Both values are empty when no span is active. Use LabelTraceparent / LabelTracestate as
-// the job label keys when storing the returned values.
-func ExtractTraceContext(ctx context.Context) (string, string) {
+// extractTraceContext extracts the active span's W3C traceparent and tracestate from ctx.
+// Both values are empty when no span is active.
+func extractTraceContext(ctx context.Context) (string, string) {
 	carrier := propagation.MapCarrier{}
 	otel.GetTextMapPropagator().Inject(ctx, carrier)
 	return carrier.Get(LabelTraceparent), carrier.Get(LabelTracestate)
 }
 
-// StartLinkedSpan starts a new span whose link points to the trace identified by
+// startLinkedSpan starts a new span whose link points to the trace identified by
 // traceparent and tracestate. When traceparent is empty or invalid no link is added.
 // The caller is responsible for ending the returned span.
-func StartLinkedSpan(ctx context.Context, name, traceparent, tracestate string) (context.Context, trace.Span) {
+func startLinkedSpan(ctx context.Context, name, traceparent, tracestate string) (context.Context, trace.Span) {
 	var opts []trace.SpanStartOption
 	if link, ok := extractSpanLink(traceparent, tracestate); ok {
 		opts = append(opts, trace.WithLinks(link))
 	}
 	ctx, span := otel.GetTracerProvider().Tracer("").Start(ctx, name, opts...) //nolint:spancheck // returned to caller
 	return ctx, span                                                           //nolint:spancheck // caller owns the span
+}
+
+// injectTraceIntoLabels enriches labels with the W3C trace context extracted from ctx.
+// Existing traceparent/tracestate labels set by the caller are preserved.
+// Returns the original labels map unchanged when no span is active.
+func injectTraceIntoLabels(ctx context.Context, labels Labels) Labels {
+	tp, ts := extractTraceContext(ctx)
+	if tp == "" {
+		return labels
+	}
+	if _, ok := labels[LabelTraceparent]; ok {
+		return labels // caller already set trace labels; respect their choice
+	}
+	extra := Labels{LabelTraceparent: tp}
+	if ts != "" {
+		extra[LabelTracestate] = ts
+	}
+	return mergeLabels(labels, extra)
 }
 
 func extractSpanLink(traceparent, tracestate string) (trace.Link, bool) {
