@@ -78,10 +78,10 @@ func (m metadataCarrier) Keys() []string {
 	return keys
 }
 
-// InjectTraceContext extracts the active span's W3C traceparent and tracestate from ctx.
+// ExtractTraceContext extracts the active span's W3C traceparent and tracestate from ctx.
 // Both values are empty when no span is active. Use LabelTraceparent / LabelTracestate as
 // the job label keys when storing the returned values.
-func InjectTraceContext(ctx context.Context) (string, string) {
+func ExtractTraceContext(ctx context.Context) (string, string) {
 	carrier := propagation.MapCarrier{}
 	otel.GetTextMapPropagator().Inject(ctx, carrier)
 	return carrier.Get(LabelTraceparent), carrier.Get(LabelTracestate)

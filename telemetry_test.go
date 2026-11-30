@@ -103,19 +103,19 @@ func installOTel(t *testing.T) *tracetest.SpanRecorder {
 	return sr
 }
 
-func TestInjectTraceContext_NoActiveTrace(t *testing.T) {
+func TestExtractTraceContext_NoActiveTrace(t *testing.T) {
 	installOTel(t)
-	tp, ts := orbital.InjectTraceContext(context.Background())
+	tp, ts := orbital.ExtractTraceContext(context.Background())
 	assert.Empty(t, tp)
 	assert.Empty(t, ts)
 }
 
-func TestInjectTraceContext_WithActiveSpan(t *testing.T) {
+func TestExtractTraceContext_WithActiveSpan(t *testing.T) {
 	installOTel(t)
 	ctx, span := otel.Tracer("test").Start(context.Background(), "parent")
 	defer span.End()
 
-	tp, ts := orbital.InjectTraceContext(ctx)
+	tp, ts := orbital.ExtractTraceContext(ctx)
 	assert.NotEmpty(t, tp, "traceparent must be set when a span is active")
 	_ = ts // tracestate may be empty
 }
