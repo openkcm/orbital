@@ -114,6 +114,8 @@ var (
 	ResolveLabels        = resolveLabels
 	MergeLabels          = mergeLabels
 	SortJobsByGroupOrder = sortJobsByGroupOrder
+	ExtractTraceContext  = extractTraceContext
+	StartLinkedSpan      = startLinkedSpan
 )
 
 func ScheduleJobGroup(m *Manager) func(ctx context.Context) error {
@@ -151,6 +153,12 @@ func RecordJobGroupTerminatedEvent(m *Manager) func(ctx context.Context, repo Re
 func SendJobGroupTerminatedEvent(m *Manager) func(ctx context.Context) error {
 	return m.sendJobGroupTerminatedEvent
 }
+
+func CreateTasksForJob(m *Manager) func(ctx context.Context, repo Repository, job Job) error {
+	return m.createTasksForJob
+}
+
+var InjectTraceIntoLabels = injectTraceIntoLabels
 
 func NewMetadataCarrier(m MetaData) metadataCarrier {
 	return metadataCarrier(m)

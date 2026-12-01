@@ -12,7 +12,6 @@ import (
 	"uuid"
 
 	"github.com/openkcm/common-sdk/pkg/logger"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 
 	slogctx "github.com/veqryn/slog-context"
@@ -348,6 +347,7 @@ func (m *Manager) Stop(ctx context.Context) error {
 // It validates the job labels before creating the job.
 // It returns an error if a job with the same type and external ID in a non-terminal status already exists.
 func (m *Manager) PrepareJob(ctx context.Context, job Job) (Job, error) {
+	job.Labels = injectTraceIntoLabels(ctx, job.Labels)
 	if err := job.Labels.Validate(); err != nil {
 		return Job{}, err
 	}
@@ -413,8 +413,9 @@ func (m *Manager) PrepareJobGroup(ctx context.Context, group JobGroup) (JobGroup
 		return JobGroup{}, err
 	}
 
-	for _, job := range group.Jobs {
-		if err := job.Labels.Validate(); err != nil {
+	for i := range group.Jobs {
+		group.Jobs[i].Labels = injectTraceIntoLabels(ctx, group.Jobs[i].Labels)
+		if err := group.Jobs[i].Labels.Validate(); err != nil {
 			return JobGroup{}, err
 		}
 	}
@@ -629,6 +630,11 @@ func (m *Manager) createTask(ctx context.Context) error {
 func (m *Manager) createTasksForJob(ctx context.Context, repo Repository, job Job) error {
 	ctx = slogctx.With(ctx, "jobId", job.ID, "externalId", job.ExternalID, "type", job.Type)
 	slogctx.Debug(ctx, "creating tasks for job")
+
+	// Start a linked span for the entire resolution step, linking back to the
+	// trace that was active when the job was originally prepared.
+	ctx, span := startLinkedSpan(ctx, job.Type, job.Labels[LabelTraceparent], job.Labels[LabelTracestate])
+	defer span.End()
 
 	jobCursor, found, err := m.getJobCursor(ctx, repo, job.ID)
 	if err != nil {
@@ -957,9 +963,7 @@ func (m *Manager) handleTask(ctx context.Context, wg *sync.WaitGroup, repo Repos
 
 	slogctx.Debug(ctx, "sending task request", slog.Any("request", req))
 
-	if m.metricsCollector != nil {
-		otel.GetTextMapPropagator().Inject(ctx, metadataCarrier(req.MetaData))
-	}
+	injectTraceIntoRequest(&req, job.Labels)
 
 	start := time.Now()
 	err = mgrTarget.Client.SendTaskRequest(ctx, req)
