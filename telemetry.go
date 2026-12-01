@@ -95,7 +95,7 @@ func startLinkedSpan(ctx context.Context, name, traceparent, tracestate string) 
 		opts = append(opts, trace.WithLinks(link))
 	}
 	ctx, span := otel.GetTracerProvider().Tracer(meterName).Start(ctx, name, opts...) //nolint:spancheck // returned to caller
-	return ctx, span                                                                   //nolint:spancheck // caller owns the span
+	return ctx, span                                                                  //nolint:spancheck // caller owns the span
 }
 
 // injectTraceIntoRequest copies the job's originating trace context from labels
