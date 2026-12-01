@@ -94,13 +94,10 @@ func startLinkedSpan(ctx context.Context, name, traceparent, tracestate string) 
 	if link, ok := extractSpanLink(traceparent, tracestate); ok {
 		opts = append(opts, trace.WithLinks(link))
 	}
-	ctx, span := otel.GetTracerProvider().Tracer("").Start(ctx, name, opts...) //nolint:spancheck // returned to caller
-	return ctx, span                                                           //nolint:spancheck // caller owns the span
+	ctx, span := otel.GetTracerProvider().Tracer(meterName).Start(ctx, name, opts...) //nolint:spancheck // returned to caller
+	return ctx, span                                                                   //nolint:spancheck // caller owns the span
 }
 
-// injectTraceIntoLabels enriches labels with the W3C trace context extracted from ctx.
-// Existing traceparent/tracestate labels set by the caller are preserved.
-// Returns the original labels map unchanged when no span is active.
 // injectTraceIntoRequest copies the job's originating trace context from labels
 // into req.MetaData so the operator can start a linked span on the processing side.
 // No-op when labels carry no traceparent.
@@ -116,6 +113,9 @@ func injectTraceIntoRequest(req *TaskRequest, labels Labels) {
 	req.addMeta(meta)
 }
 
+// injectTraceIntoLabels enriches labels with the W3C trace context extracted from ctx.
+// Existing traceparent/tracestate labels set by the caller are preserved.
+// Returns the original labels map unchanged when no span is active.
 func injectTraceIntoLabels(ctx context.Context, labels Labels) Labels {
 	tp, ts := extractTraceContext(ctx)
 	if tp == "" {
