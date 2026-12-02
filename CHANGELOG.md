@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 (2026-12-02)
+
+## What's Changed
+* Add W3C trace context helpers and replace slog with slogctTask/trace span by @alexey-medvedev-sap in https://github.com/openkcm/orbital/pull/219
+
+## New Contributors
+* @alexey-medvedev-sap made their first contribution in https://github.com/openkcm/orbital/pull/219
+
+**Full Changelog**: https://github.com/openkcm/orbital/compare/v0.7.0...v0.8.0
+
 ## 0.7.0 (2026-11-16)
 
 ## What's Changed
