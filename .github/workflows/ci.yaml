@@ -7,10 +7,10 @@ on:
     branches:
       - main
     paths-ignore:
-      - 'docs/**'
-      - 'LICENSES/**'
-      - '.releases/**'
-      - '.github/**'
+      - "docs/**"
+      - "LICENSES/**"
+      - ".releases/**"
+      - ".github/**"
   pull_request:
 
 permissions:
@@ -20,4 +20,6 @@ permissions:
 jobs:
   check:
     uses: openkcm/build/.github/workflows/ci.lib.yaml@main
-    secrets: inherit
+    secrets:
+      APP_PUSH_TAG_ID: ${{ secrets.APP_PUSH_TAG_ID }}
+      APP_PUSH_TAG_PRIVATE_KEY: ${{ secrets.APP_PUSH_TAG_PRIVATE_KEY }}

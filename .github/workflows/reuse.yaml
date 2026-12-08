@@ -3,10 +3,10 @@ name: Compliance
 on:
   push:
     paths-ignore:
-      - 'docs/**'
-      - 'LICENSES/**'
-      - '.releases/**'
-      - '.github/**'
+      - "docs/**"
+      - "LICENSES/**"
+      - ".releases/**"
+      - ".github/**"
   pull_request:
 
 permissions:
@@ -15,4 +15,3 @@ permissions:
 jobs:
   check:
     uses: openkcm/build/.github/workflows/reuse.lib.yaml@main
-    secrets: inherit

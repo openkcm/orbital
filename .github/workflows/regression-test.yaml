@@ -7,11 +7,11 @@ on:
     branches:
       - main
     paths-ignore:
-      - 'charts/**'
-      - 'docs/**'
-      - 'LICENSES/**'
-      - '.releases/**'
-      - '.github/**'
+      - "charts/**"
+      - "docs/**"
+      - "LICENSES/**"
+      - ".releases/**"
+      - ".github/**"
   pull_request:
 
 permissions:
@@ -54,4 +54,3 @@ jobs:
 
       - name: Run regression tests
         run: make test-regression
-
