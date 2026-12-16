@@ -11,4 +11,6 @@ permissions:
 jobs:
   do:
     uses: openkcm/build/.github/workflows/labeler.yaml@main
-    secrets: inherit
+    secrets:
+      APP_PUSH_TAG_ID: ${{ secrets.APP_PUSH_TAG_ID }}
+      APP_PUSH_TAG_PRIVATE_KEY: ${{ secrets.APP_PUSH_TAG_PRIVATE_KEY }}

@@ -13,4 +13,5 @@ permissions:
 jobs:
   check:
     uses: openkcm/build/.github/workflows/sonar.yaml@main
-    secrets: inherit
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
