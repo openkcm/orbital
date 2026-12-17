@@ -24,11 +24,15 @@ jobs:
     steps:
       - name: Init
         id: init
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
         run: |
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-          echo "internal_pr=$([[ '${{ github.event.pull_request.head.repo.full_name }}' == '${{ github.repository }}' ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            echo "internal_pr=$([[ "$HEAD_REPO" == "$REPO" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           else
-          echo "internal_pr=true" >> "$GITHUB_OUTPUT"
+            echo "internal_pr=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Generate token from GitHub App
